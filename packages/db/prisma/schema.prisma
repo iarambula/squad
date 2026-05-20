@@ -1,0 +1,731 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model Candidate {
+  id                      String                 @id @default(dbgenerated("gen_random_uuid()"))
+  whalesync_postgres_id   String?                @unique @db.Uuid
+  name                    String?
+  email                   String?
+  location                String?
+  linkedIn                String?
+  gitHub                  String?
+  cv                      String?
+  resumeAttachment        String?
+  salaryExpectations      String?
+  compMin                 String?
+  description             String?
+  previousRoles           String?
+  noticePeriod            String?
+  allSkills               String[]               @default([])
+  allSkillsStructured     String?
+  techStack1              String?
+  techStack1Xp            Int?
+  techStack2              String?
+  techStack2Xp            Int?
+  techStack3              String?
+  techStack3Xp            Int?
+  sellingPoints           String?
+  otherNotes              String?
+  addtlComments           String?
+  telegramForComms        String?
+  timezone                String?
+  xpYears                 Int?
+  technicalRating         String?
+  sponsorship             String?
+  fitConfidence           String?
+  userId                  String?
+  lastSyncedAt            DateTime?              @default(now())
+  submittedAt             DateTime?
+  updatedAt               DateTime?
+  stageWithSquad          String?
+  seniority               String?
+  devType                 String?
+  availabilityStatus      String?
+  quality                 String?
+  otherDocs               String?
+  technicalCompleted      Int?
+  airtable_id             String?                @unique
+  createdAt               DateTime?              @default(now())
+  userId_airtable         String?
+  stageWithSquadUpdatedAt DateTime?
+  techStackToBeTested     String?
+  opportunityId           String?
+  roleOpportunity         String?
+  deletedAt               DateTime?
+  continent               String?
+  available               String?
+  stage                   String?
+  country                 String?
+  cvRawContent            String?
+  User                    User?                  @relation(fields: [userId], references: [id])
+  CandidateApplication    CandidateApplication[]
+  Comment                 Comment[]
+  InterviewFeedback       InterviewFeedback[]
+  Task                    Task[]
+  Update                  Update[]
+
+  @@index([airtable_id])
+  @@index([availabilityStatus])
+  @@index([email])
+  @@index([name])
+  @@index([stageWithSquad])
+  @@index([submittedAt])
+  @@index([userId, stageWithSquad])
+  @@index([userId, submittedAt(sort: Desc)])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model CandidateApplication {
+  id                       String             @id @default(dbgenerated("gen_random_uuid()"))
+  whalesync_postgres_id    String?            @unique @db.Uuid
+  candidateId              String?
+  statusUpdatedAt          DateTime?
+  additionalDetails        String?
+  roleId                   String?
+  lastSyncedAt             DateTime?          @default(now())
+  createdAt                DateTime?          @default(now())
+  updatedAt                DateTime?
+  internalStatus           String?
+  stageWithClient          String?
+  followUpStatus           String?
+  tier                     String?
+  airtableId               Int?
+  lastActionTakenAt        DateTime?
+  rateOverride             String?
+  airtable_id              String?            @unique
+  candidateId_airtable     String?
+  roleId_airtable          String?
+  nextStep                 String?
+  notes                    String?
+  deletedAt                DateTime?
+  aiInitTier               String?
+  aiInitTierSummary        String?
+  consSummary              String?
+  detailedEvaluationDoc    String?
+  evaluationTimestamp      DateTime?
+  overallSummary           String?
+  prosSummary              String?
+  reasonForInitTierSummary String?
+  reasonForPostTierSummary String?
+  summaryScore             String?
+  summaryScoreNumeric      Float?
+  applicationOrigin        ApplicationOrigin?
+  originatedAt             DateTime?
+  internalAssessmentNotes  String?
+  requirementsSummary      String?
+  roleSummary              String?
+  skillsSummary            String?
+  aiPostTier               String?
+  gapsSummary              String?
+  otherSummary             String?
+  tierSummary              String?
+  candidateSummary         String?
+  clientDecision           String?
+  clientFeedback           String?
+  Candidate                Candidate?         @relation(fields: [candidateId], references: [id])
+  Role                     Role?              @relation(fields: [roleId], references: [id])
+
+  @@index([airtable_id])
+  @@index([applicationOrigin])
+  @@index([candidateId])
+  @@index([candidateId, roleId])
+  @@index([internalStatus])
+  @@index([internalStatus, lastActionTakenAt])
+  @@index([roleId])
+  @@index([roleId, internalStatus])
+  @@index([stageWithClient])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model ChannelMapping {
+  id           String    @id @default(dbgenerated("gen_random_uuid()"))
+  channelId    String    @unique
+  channelName  String?
+  userId       String
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime
+  lastActivity DateTime?
+  User         User      @relation(fields: [userId], references: [id])
+
+  @@index([channelId])
+  @@index([userId])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model ClientFeedbackToken {
+  id               String    @id @default(dbgenerated("gen_random_uuid()"))
+  token            String    @unique
+  createdBy        String
+  expiresAt        DateTime
+  viewCount        Int       @default(0)
+  lastViewedAt     DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime
+  clientAirtableId String
+  User             User      @relation(fields: [createdBy], references: [id])
+
+  @@index([clientAirtableId])
+  @@index([createdBy])
+  @@index([expiresAt])
+  @@index([token])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model Comment {
+  id          String     @id @default(dbgenerated("gen_random_uuid()"))
+  text        String
+  candidateId String?
+  userId      String?
+  createdAt   DateTime   @default(now())
+  Candidate   Candidate? @relation(fields: [candidateId], references: [id])
+  User        User?      @relation(fields: [userId], references: [id])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model Company {
+  id                    String    @id @default(dbgenerated("gen_random_uuid()"))
+  whalesync_postgres_id String?   @unique @db.Uuid
+  name                  String?
+  companyOverview       String?
+  companyUrl            String?
+  about                 String?
+  clientOwner           String?
+  communicationChannel  String?
+  trackingChannel       String?
+  created               DateTime?
+  lastSyncedAt          DateTime? @default(now())
+  createdAt             DateTime? @default(now())
+  updatedAt             DateTime?
+  segment               String?
+  clientPriority        String?
+  clientConfidence      String?
+  airtable_id           String?   @unique
+  deletedAt             DateTime?
+  Role                  Role[]
+
+  @@index([airtable_id])
+  @@index([name])
+  @@index([segment])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model Conversation {
+  id                      String                    @id @default(dbgenerated("gen_random_uuid()"))
+  channelId               String?
+  channelName             String?
+  createdAt               DateTime                  @default(now())
+  updatedAt               DateTime
+  ConversationParticipant ConversationParticipant[]
+  Message                 Message[]
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model ConversationParticipant {
+  conversationId String
+  userId         String
+  joinedAt       DateTime     @default(now())
+  Conversation   Conversation @relation(fields: [conversationId], references: [id])
+  User           User         @relation(fields: [userId], references: [id])
+
+  @@id([conversationId, userId])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model InterviewFeedback {
+  id                      String    @id @default(dbgenerated("gen_random_uuid()"))
+  candidateId             String
+  candidateName           String
+  rating                  String?
+  problemSolvingApproach  String?
+  wouldWorkTogether       String?
+  workTogetherExplanation String?
+  experienceExplanation   String?
+  otherThoughts           String?
+  top10                   String?
+  airtable_id             String?   @unique
+  createdAt               DateTime  @default(now())
+  updatedAt               DateTime
+  Candidate               Candidate @relation(fields: [candidateId], references: [id])
+
+  @@index([candidateId])
+  @@index([candidateName])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model Location {
+  id           String         @id @default(dbgenerated("gen_random_uuid()"))
+  city         String?
+  region       String?
+  country      String?
+  countryCode  String?
+  latitude     Float?
+  longitude    Float?
+  createdAt    DateTime?      @default(now())
+  updatedAt    DateTime?
+  continent    String?
+  RoleLocation RoleLocation[]
+
+  @@unique([city, region, country, countryCode])
+  @@index([city])
+  @@index([countryCode])
+  @@index([country])
+  @@index([region])
+  @@index([countryCode], map: "location_country_code_idx")
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model Message {
+  id             String           @id @default(dbgenerated("gen_random_uuid()"))
+  conversationId String
+  direction      MessageDirection
+  text           String
+  slackUserId    String?
+  slackTs        String?
+  slackChannelId String?
+  userId         String?
+  createdAt      DateTime         @default(now())
+  Conversation   Conversation     @relation(fields: [conversationId], references: [id])
+  User           User?            @relation(fields: [userId], references: [id])
+
+  @@index([conversationId, createdAt])
+  @@index([userId])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model Notification {
+  id          String      @id @default(dbgenerated("gen_random_uuid()"))
+  type        String
+  message     String
+  read        Boolean     @default(false)
+  userId      String?
+  sentAt      DateTime    @default(now())
+  metadata    Json?
+  slackSentAt DateTime?
+  slackStatus SlackStatus @default(NOT_SENT)
+  User        User?       @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([userId, read])
+  @@index([userId, read, sentAt])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model RateAdjustment {
+  id                                    String   @id @default(dbgenerated("gen_random_uuid()"))
+  recruiterId                           String
+  roleId                                String
+  ratePercent                           Float
+  createdAt                             DateTime @default(now())
+  updatedAt                             DateTime
+  createdBy                             String
+  User_RateAdjustment_createdByToUser   User     @relation("RateAdjustment_createdByToUser", fields: [createdBy], references: [id])
+  User_RateAdjustment_recruiterIdToUser User     @relation("RateAdjustment_recruiterIdToUser", fields: [recruiterId], references: [id])
+  Role                                  Role     @relation(fields: [roleId], references: [id])
+
+  @@unique([recruiterId, roleId])
+  @@index([createdBy])
+  @@index([recruiterId])
+  @@index([roleId])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model Role {
+  id                        String                 @id @default(dbgenerated("gen_random_uuid()"))
+  whalesync_postgres_id     String?                @unique @db.Uuid
+  ref                       String?
+  role                      String?
+  enhancedJd                String?
+  rejectionsLog             String?
+  requiredLocation          String?
+  comp                      String?
+  totalSharedWithClient     Int?
+  internalId                Int?
+  companyId                 String?
+  lastSyncedAt              DateTime?              @default(now())
+  createdAt                 DateTime?              @default(now())
+  updatedAt                 DateTime?
+  statusInternal            String?
+  skills_fk_Skill           String[]               @default([])
+  maxCompensation           String?
+  requiredOverlap           String?
+  rolePriority              String?
+  airtable_id               String?                @unique
+  companyId_airtable        String?
+  skills_fk_Skill_airtable  String[]               @default([])
+  keyIndicators             String[]               @default([])
+  indepRecruiters           String?
+  isAcceptingNewSubmissions Boolean?               @default(true)
+  deletedAt                 DateTime?
+  continents                String?
+  requirementsStructured    String?
+  findCandidatesRunId       String?
+  internalEvaluation        String?
+  countries                 String?
+  roleType                  String?
+  CandidateApplication      CandidateApplication[]
+  RateAdjustment            RateAdjustment[]
+  Company                   Company?               @relation(fields: [companyId], references: [id])
+  RoleLocation              RoleLocation[]
+  SavedRole                 SavedRole[]
+  Task                      Task[]
+  Update                    Update[]
+
+  @@index([airtable_id])
+  @@index([companyId])
+  @@index([companyId, statusInternal])
+  @@index([internalId])
+  @@index([ref])
+  @@index([statusInternal])
+  @@index([statusInternal, internalId])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model RoleLocation {
+  id                  String          @id @default(dbgenerated("gen_random_uuid()"))
+  roleId              String
+  locationId          String?
+  workArrangement     WorkArrangement
+  remoteScope         RemoteScope     @default(NONE)
+  eligibleCountries   String[]        @default([])
+  needsLocationReview Boolean         @default(false)
+  createdAt           DateTime?       @default(now())
+  updatedAt           DateTime?
+  Location            Location?       @relation(fields: [locationId], references: [id])
+  Role                Role            @relation(fields: [roleId], references: [id])
+
+  @@unique([roleId, locationId])
+  @@index([locationId])
+  @@index([remoteScope])
+  @@index([roleId])
+  @@index([workArrangement])
+  @@index([workArrangement, remoteScope])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model SavedFilterView {
+  id         String   @id @default(dbgenerated("gen_random_uuid()"))
+  userId     String
+  name       String
+  entityType String
+  config     Json
+  isDefault  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime
+  User       User     @relation(fields: [userId], references: [id])
+
+  @@unique([userId, entityType, name])
+  @@index([userId, entityType])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model SavedRole {
+  userId  String
+  roleId  String
+  savedAt DateTime @default(now())
+  notes   String?
+  Role    Role     @relation(fields: [roleId], references: [id])
+  User    User     @relation(fields: [userId], references: [id])
+
+  @@id([userId, roleId])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model Skill {
+  id                    String    @id @default(dbgenerated("gen_random_uuid()"))
+  whalesync_postgres_id String?   @unique @db.Uuid
+  name                  String?
+  lastSyncedAt          DateTime? @default(now())
+  createdAt             DateTime? @default(now())
+  updatedAt             DateTime?
+  airtable_id           String?   @unique
+  deletedAt             DateTime?
+  aliases               String[]  @default([])
+  impliedSkills         String[]  @default([])
+
+  @@index([airtable_id])
+  @@index([name])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model SlackUserCache {
+  email       String   @id
+  slackUserId String
+  updatedAt   DateTime
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model SyncLog {
+  id               String     @id @default(dbgenerated("gen_random_uuid()"))
+  syncType         SyncType
+  status           SyncStatus
+  recordsProcessed Int        @default(0)
+  startedAt        DateTime   @default(now())
+  completedAt      DateTime   @default(now())
+  errorDetails     Json?
+  createdAt        DateTime   @default(now())
+
+  @@index([completedAt(sort: Desc)])
+  @@index([syncType, status])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model SyncMetadata {
+  key       String   @id
+  value     String
+  updatedAt DateTime
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model Task {
+  id                 String        @id @default(dbgenerated("gen_random_uuid()"))
+  type               String
+  description        String?
+  category           TaskCategory  @default(OTHER)
+  priority           TaskPriority  @default(MEDIUM)
+  dueDate            DateTime?
+  completed          Boolean       @default(false)
+  completedAt        DateTime?
+  userId             String?
+  relatedCandidateId String?
+  roleId             String?
+  automationType     String?
+  triggerTimestamp   DateTime?
+  followUpRule       String?
+  lastFollowUp       DateTime?
+  nextFollowUpAt     DateTime?
+  origin             TaskOrigin    @default(MANUAL)
+  rank               Int?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime
+  lastNotifiedAt     DateTime?
+  Candidate          Candidate?    @relation(fields: [relatedCandidateId], references: [id])
+  Role               Role?         @relation(fields: [roleId], references: [id])
+  User               User?         @relation(fields: [userId], references: [id])
+  TaskComment        TaskComment[]
+
+  @@index([automationType, triggerTimestamp])
+  @@index([completed, dueDate])
+  @@index([nextFollowUpAt])
+  @@index([relatedCandidateId, completed, dueDate])
+  @@index([relatedCandidateId, roleId, completed, dueDate])
+  @@index([roleId, completed])
+  @@index([userId, completed, rank])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model TaskComment {
+  id        String   @id @default(dbgenerated("gen_random_uuid()"))
+  text      String
+  taskId    String
+  userId    String?
+  createdAt DateTime @default(now())
+  Task      Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  User      User?    @relation(fields: [userId], references: [id])
+
+  @@index([taskId, createdAt])
+  @@index([userId])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model Update {
+  id             String           @id @default(dbgenerated("gen_random_uuid()"))
+  type           UpdateType
+  subType        String?
+  entityType     EntityType
+  entityId       String
+  candidateId    String?
+  roleId         String?
+  title          String
+  content        String?
+  metadata       Json?
+  authorId       String?
+  isRead         Boolean          @default(false)
+  isArchived     Boolean          @default(false)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime
+  User           User?            @relation(fields: [authorId], references: [id])
+  Candidate      Candidate?       @relation(fields: [candidateId], references: [id])
+  Role           Role?            @relation(fields: [roleId], references: [id])
+  UserUpdateRead UserUpdateRead[]
+
+  @@index([candidateId])
+  @@index([createdAt])
+  @@index([entityType, entityId])
+  @@index([isArchived, isRead])
+  @@index([roleId])
+  @@index([type])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model User {
+  id                                              String                    @id @default(dbgenerated("gen_random_uuid()"))
+  whalesync_postgres_id                           String?                   @unique @db.Uuid
+  email                                           String?                   @unique
+  name                                            String?
+  slackUserId                                     String?                   @unique
+  userType                                        UserType?                 @default(RECRUITER)
+  lastLogin                                       DateTime?
+  active                                          Boolean?                  @default(true)
+  createdAt                                       DateTime?                 @default(now())
+  updatedAt                                       DateTime?
+  priorityOpportunities_fk_Role                   String[]                  @default([])
+  airtable_id                                     String?                   @unique
+  priorityOpportunities_fk_Role_airtable          String[]                  @default([])
+  deletedAt                                       DateTime?
+  askedPreferences                                Boolean?                  @default(false)
+  locationPreference                              String[]                  @default([])
+  otherPreferences                                String[]                  @default([])
+  recruiterPreference                             String?
+  rolePreferences                                 String[]                  @default([])
+  Candidate                                       Candidate[]
+  ChannelMapping                                  ChannelMapping[]
+  ClientFeedbackToken                             ClientFeedbackToken[]
+  Comment                                         Comment[]
+  ConversationParticipant                         ConversationParticipant[]
+  Message                                         Message[]
+  Notification                                    Notification[]
+  RateAdjustment_RateAdjustment_createdByToUser   RateAdjustment[]          @relation("RateAdjustment_createdByToUser")
+  RateAdjustment_RateAdjustment_recruiterIdToUser RateAdjustment[]          @relation("RateAdjustment_recruiterIdToUser")
+  SavedFilterView                                 SavedFilterView[]
+  SavedRole                                       SavedRole[]
+  Task                                            Task[]
+  TaskComment                                     TaskComment[]
+  Update                                          Update[]
+  UserUpdateRead                                  UserUpdateRead[]
+
+  @@index([airtable_id])
+  @@index([email])
+  @@index([userType, active])
+  @@index([userType])
+  @@index([whalesync_postgres_id])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model UserUpdateRead {
+  userId   String
+  updateId String
+  readAt   DateTime @default(now())
+  Update   Update   @relation(fields: [updateId], references: [id])
+  User     User     @relation(fields: [userId], references: [id])
+
+  @@id([userId, updateId])
+  @@index([updateId])
+  @@index([userId])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model WebhookEvent {
+  id        String   @id @default(dbgenerated("gen_random_uuid()"))
+  webhookId String
+  payload   Json
+  processed Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([processed])
+  @@index([webhookId])
+}
+
+/// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
+model WebhookRegistration {
+  id                       String   @id @default(dbgenerated("gen_random_uuid()"))
+  webhookId                String   @unique
+  baseId                   String
+  notificationUrl          String
+  expiresAt                DateTime
+  lastRefreshedAt          DateTime @default(now())
+  createdAt                DateTime @default(now())
+  macSecretBase64          String?
+  tableId                  String?
+  tableName                String?
+  lastProcessedTransaction Int      @default(0)
+
+  @@index([expiresAt])
+  @@index([webhookId])
+}
+
+enum ApplicationOrigin {
+  DASHBOARD
+  AI_WORKFLOW
+}
+
+enum EntityType {
+  CANDIDATE
+  ROLE
+}
+
+enum MessageDirection {
+  INBOUND
+  OUTBOUND
+}
+
+enum RemoteScope {
+  NONE
+  WORLDWIDE
+  LIMITED
+}
+
+enum SlackStatus {
+  NOT_SENT
+  SENT
+  FAILED
+}
+
+enum SyncStatus {
+  success
+  failed
+  partial
+}
+
+enum SyncType {
+  webhook
+  reconciliation
+  webhook_refresh
+}
+
+enum TaskCategory {
+  FOLLOW_UP
+  SUBMIT_CANDIDATES
+  REQUEST_PORTFOLIO
+  INTERVIEW
+  CLIENT_CHECK
+  TECH_ASSESSMENT
+  OTHER
+}
+
+enum TaskOrigin {
+  MANUAL
+  SQUAD_RECOMMENDED
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum UpdateType {
+  CANDIDATE_STATUS
+  ROLE_LIFECYCLE
+  MANUAL_UPDATE
+}
+
+enum UserType {
+  RECRUITER
+  SQUAD_MEMBER
+  ADMIN
+}
+
+enum WorkArrangement {
+  ONSITE
+  REMOTE
+  HYBRID
+}

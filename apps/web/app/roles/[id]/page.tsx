@@ -1,0 +1,243 @@
+import { prisma } from "@repo/db";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import styles from "./role.module.css";
+
+function parseRequirements(raw: string | null): string[] {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) return parsed.map(String);
+  } catch {}
+  return raw
+    .split(/,\s*(?=Must have:|Nice to have:)/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+export default async function RolePage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+
+  const role = await prisma.role.findUnique({
+    where: { id },
+    include: {
+      Company: true,
+      CandidateApplication: {
+        where: { deletedAt: null },
+        select: { internalStatus: true, stageWithClient: true },
+      },
+    },
+  });
+
+  if (!role || role.deletedAt) notFound();
+
+  const requirements = parseRequirements(role.requirementsStructured);
+  const mustHave = requirements.filter((r) => r.startsWith("Must have:"));
+  const niceToHave = requirements.filter((r) => r.startsWith("Nice to have:"));
+
+  const applicationCount = role.CandidateApplication.length;
+  const activeApps = role.CandidateApplication.filter(
+    (a) =>
+      a.internalStatus &&
+      !["Rejected", "Withdrawn", "Closed"].includes(a.internalStatus)
+  ).length;
+
+  return (
+    <div className={styles.page}>
+      <div className={styles.nav}>
+        <Link href="/roles" className={styles.back}>
+          ← Back to roles
+        </Link>
+      </div>
+
+      <div className={styles.layout}>
+        <main className={styles.main}>
+          <div className={styles.titleBlock}>
+            <p className={styles.company}>{role.Company?.name ?? "—"}</p>
+            <h1 className={styles.title}>{role.role ?? "Untitled Role"}</h1>
+            <div className={styles.topBadges}>
+              {role.statusInternal && (
+                <span className={`${styles.badge} ${getStatusClass(role.statusInternal, styles)}`}>
+                  {role.statusInternal}
+                </span>
+              )}
+              {role.rolePriority && (
+                <span className={`${styles.badge} ${styles.badgeGray}`}>
+                  {role.rolePriority} Priority
+                </span>
+              )}
+              {role.roleType && (
+                <span className={`${styles.badge} ${styles.badgeGray}`}>
+                  {role.roleType}
+                </span>
+              )}
+            </div>
+          </div>
+
+          {(role.enhancedJd ?? role.Company?.companyOverview) && (
+            <section className={styles.section}>
+              <h2 className={styles.sectionTitle}>Overview</h2>
+              <p className={styles.prose}>
+                {role.enhancedJd ?? role.Company?.companyOverview}
+              </p>
+            </section>
+          )}
+
+          {requirements.length > 0 && (
+            <section className={styles.section}>
+              <h2 className={styles.sectionTitle}>Requirements</h2>
+              {mustHave.length > 0 && (
+                <div className={styles.reqGroup}>
+                  <h3 className={styles.reqLabel}>Must Have</h3>
+                  <ul className={styles.reqList}>
+                    {mustHave.map((r, i) => (
+                      <li key={i} className={styles.reqItem}>
+                        {r.replace(/^Must have:\s*/i, "").replace(/\.\s*Priority:\s*\w+/i, "")}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {niceToHave.length > 0 && (
+                <div className={styles.reqGroup}>
+                  <h3 className={styles.reqLabel}>Nice to Have</h3>
+                  <ul className={`${styles.reqList} ${styles.reqListMuted}`}>
+                    {niceToHave.map((r, i) => (
+                      <li key={i} className={styles.reqItem}>
+                        {r.replace(/^Nice to have:\s*/i, "").replace(/\.\s*Priority:\s*\w+/i, "")}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </section>
+          )}
+
+          {role.internalEvaluation && (
+            <section className={styles.section}>
+              <h2 className={styles.sectionTitle}>Internal Notes</h2>
+              <p className={styles.prose}>{role.internalEvaluation}</p>
+            </section>
+          )}
+        </main>
+
+        <aside className={styles.sidebar}>
+          <div className={styles.sideCard}>
+            <h3 className={styles.sideTitle}>Details</h3>
+            <dl className={styles.dl}>
+              {role.comp && (
+                <>
+                  <dt>Compensation</dt>
+                  <dd>{role.comp}</dd>
+                </>
+              )}
+              {role.maxCompensation && (
+                <>
+                  <dt>Max Comp</dt>
+                  <dd>{role.maxCompensation}</dd>
+                </>
+              )}
+              {role.requiredLocation && (
+                <>
+                  <dt>Location</dt>
+                  <dd>{role.requiredLocation}</dd>
+                </>
+              )}
+              {role.continents && (
+                <>
+                  <dt>Continents</dt>
+                  <dd>{role.continents}</dd>
+                </>
+              )}
+              {role.requiredOverlap && (
+                <>
+                  <dt>Overlap</dt>
+                  <dd>{role.requiredOverlap}</dd>
+                </>
+              )}
+              {role.ref && (
+                <>
+                  <dt>Ref</dt>
+                  <dd>{role.ref}</dd>
+                </>
+              )}
+              {role.internalId && (
+                <>
+                  <dt>Internal ID</dt>
+                  <dd>#{role.internalId}</dd>
+                </>
+              )}
+            </dl>
+          </div>
+
+          <div className={styles.sideCard}>
+            <h3 className={styles.sideTitle}>Pipeline</h3>
+            <dl className={styles.dl}>
+              <dt>Total Applications</dt>
+              <dd>{applicationCount}</dd>
+              <dt>Active</dt>
+              <dd>{activeApps}</dd>
+              {role.totalSharedWithClient != null && (
+                <>
+                  <dt>Shared with Client</dt>
+                  <dd>{role.totalSharedWithClient}</dd>
+                </>
+              )}
+            </dl>
+          </div>
+
+          {role.Company && (
+            <div className={styles.sideCard}>
+              <h3 className={styles.sideTitle}>Company</h3>
+              <dl className={styles.dl}>
+                {role.Company.name && (
+                  <>
+                    <dt>Name</dt>
+                    <dd>{role.Company.name}</dd>
+                  </>
+                )}
+                {role.Company.segment && (
+                  <>
+                    <dt>Segment</dt>
+                    <dd>{role.Company.segment}</dd>
+                  </>
+                )}
+                {role.Company.clientPriority && (
+                  <>
+                    <dt>Client Priority</dt>
+                    <dd>{role.Company.clientPriority}</dd>
+                  </>
+                )}
+                {role.Company.companyUrl && (
+                  <>
+                    <dt>Website</dt>
+                    <dd>
+                      <a
+                        href={role.Company.companyUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={styles.link}
+                      >
+                        {role.Company.companyUrl.replace(/^https?:\/\//, "")}
+                      </a>
+                    </dd>
+                  </>
+                )}
+              </dl>
+            </div>
+          )}
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+function getStatusClass(status: string, styles: Record<string, string>) {
+  if (status === "Matchmaking") return styles.badgeGreen ?? "";
+  if (status === "On hold") return styles.badgeYellow ?? "";
+  return styles.badgeGray ?? "";
+}
