@@ -20,11 +20,11 @@ const PRIORITY_ORDER: Record<string, number> = {
 };
 
 function scoreColor(score: number, max: number): string {
-  if (score === 0) return styles.scoreLow;
+  if (score === 0) return styles.scoreLow ?? "";
   const ratio = score / max;
-  if (ratio >= 0.5) return styles.scoreHigh;
-  if (ratio >= 0.25) return styles.scoreMid;
-  return styles.scoreLow;
+  if (ratio >= 0.5) return styles.scoreHigh ?? "";
+  if (ratio >= 0.25) return styles.scoreMid ?? "";
+  return styles.scoreLow ?? "";
 }
 
 export default async function MatchesPage({
@@ -173,7 +173,7 @@ export default async function MatchesPage({
             {matchedRoles.map(({ role, score, matched, unmatched }) => (
               <Link
                 key={role.id}
-                href={`/roles/${role.id}`}
+                href={`/roles/${role.id}?recruiter=${recruiterId}`}
                 className={styles.card}
               >
                 <div className={styles.cardLeft}>
@@ -242,7 +242,7 @@ export default async function MatchesPage({
                 {unmatchedRoles.slice(0, 20).map(({ role }) => (
                   <Link
                     key={role.id}
-                    href={`/roles/${role.id}`}
+                    href={`/roles/${role.id}?recruiter=${recruiterId}`}
                     className={`${styles.card} ${styles.cardDim}`}
                   >
                     <div className={styles.cardLeft}>
